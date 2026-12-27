@@ -67,7 +67,7 @@ npm start
 > 如果你的终端设置了 `ELECTRON_RUN_AS_NODE=1`，Electron 会被当成纯 Node 启动。先执行 `env -u ELECTRON_RUN_AS_NODE npm start`，否则会出现「启动后立刻静默退出」。
 
 ```bash
-npm test     # 181 项规划校验 / 溯源核验 / 偏好解析 / 重规划 / 接口 / 结构测试
+npm test     # 187 项规划校验 / 溯源核验 / 偏好解析 / 重规划 / 路线图 / 接口 / 结构测试
 npm run dist # 打包 Windows x64 NSIS 安装程序到 dist/
 ```
 
@@ -128,11 +128,17 @@ preferences.js              自然语言需求与偏好结构化、置信度与�
 optimizer.js                TSP（最近邻 + 2-opt）与束搜索分天基线
 uncertainty.js              可信度加权、天气风险与预算区间
 replan.js                   突发事件检测、动态重规划约束与并列对比
+route-map.js                基于经纬度的离线 SVG 路线示意图（在线底图不可用时自动启用）
 data.js                     内置城市/地点/店铺数据
 app.js / index.html / styles.css   界面
-tests/run-tests.js          自动化测试
-tools/                      截图、Key 预置、高德实机校验脚本
-screenshots/                界面截图
+tests/run-tests.js          自动化测试（187 项）
+tools/eval-cases.js         亲子线/摄影线/强降雨重规划验收数据与可复算指标
+tools/render-report.py      报告 Markdown → 学术排版 HTML 与字数核对
+tools/build-docx.py         报告 DOCX 生成（标准库 OOXML，保留表格与图片）
+课程大作业报告.md/.html/.docx、班级_学号_姓名.pdf   选题二课程报告及可提交 PDF
+演示视频脚本.md / 录像提词单.md   覆盖两条偏好路线与完整动态重规划
+选题二改造说明.md / 选题二提交自检表.md   改造映射与提交核对
+screenshots/                界面截图（含 07–11 新增验收截图）
 ```
 
 ## 发布流程

@@ -1,0 +1,638 @@
+{
+  "generatedAt": "2026-12-27T15:24:31.119Z",
+  "family": {
+    "case": "亲子线",
+    "sentence": "带老人和孩子去成都玩 2 天，人均 800 元以内，必去大熊猫繁育研究基地、宽窄巷子和杜甫草堂，偏好亲子、低强度",
+    "fields": {
+      "budgetPerPerson": 800,
+      "days": 2,
+      "companions": [
+        "elderly",
+        "children"
+      ],
+      "companionLabels": [
+        "老人/长辈",
+        "儿童/亲子"
+      ],
+      "interests": [
+        "亲子",
+        "低强度"
+      ],
+      "pace": "宽松",
+      "destination": "成都",
+      "mustGo": [
+        "成都大熊猫繁育研究基地",
+        "宽窄巷子",
+        "杜甫草堂"
+      ]
+    },
+    "overallConfidence": 0.91,
+    "clarifications": [],
+    "stops": [
+      {
+        "name": "成都大熊猫繁育研究基地",
+        "city": "成都",
+        "type": "亲子",
+        "stay": 3,
+        "ticket": 0
+      },
+      {
+        "name": "成都远洋太古里",
+        "city": "成都",
+        "type": "拍照",
+        "stay": 2,
+        "ticket": 0
+      },
+      {
+        "name": "文殊院",
+        "city": "成都",
+        "type": "人文",
+        "stay": 1.5,
+        "ticket": 0
+      },
+      {
+        "name": "人民公园",
+        "city": "成都",
+        "type": "休闲",
+        "stay": 1.5,
+        "ticket": 0
+      },
+      {
+        "name": "杜甫草堂",
+        "city": "成都",
+        "type": "人文",
+        "stay": 2.5,
+        "ticket": 50
+      },
+      {
+        "name": "宽窄巷子",
+        "city": "成都",
+        "type": "拍照",
+        "stay": 2,
+        "ticket": 0
+      },
+      {
+        "name": "鹤鸣茶社",
+        "city": "成都",
+        "type": "美食",
+        "stay": 1,
+        "ticket": 0
+      },
+      {
+        "name": "陈麻婆豆腐",
+        "city": "成都",
+        "type": "美食",
+        "stay": 1,
+        "ticket": 0
+      }
+    ],
+    "days": 2,
+    "totalKm": 36.5,
+    "cost": {
+      "transport": 58,
+      "hotel": 0,
+      "ticket": 50,
+      "food": 240,
+      "local": 40,
+      "spotSpend": 345,
+      "noHotel": true,
+      "total": 733,
+      "perPerson": 733,
+      "limit": 800,
+      "people": 1,
+      "mode": "公共交通",
+      "km": 36.5,
+      "days": 2,
+      "overBudget": false,
+      "memberBudgets": [
+        {
+          "name": "我",
+          "budget": 800
+        }
+      ]
+    },
+    "provenance": {
+      "ok": true,
+      "violations": []
+    },
+    "provenanceSources": {
+      "offline_sample": 8
+    },
+    "uncertainty": {
+      "ok": true,
+      "budget": {
+        "ok": true,
+        "estimate": 733,
+        "low": 645,
+        "high": 880,
+        "band": "645 ~ 880 元/人",
+        "reason": "票价、住宿与餐饮含未核实估算项，按 -12% / +20% 给出保守区间"
+      },
+      "evidenceRating": {
+        "mean": 4.61,
+        "confidence": 0.6,
+        "halfWidth": 0.42,
+        "interval": [
+          4.19,
+          5
+        ],
+        "evidenceCount": 8
+      },
+      "provenanceRate": 0,
+      "dayRisks": [
+        {
+          "day": 1,
+          "rainProbability": 0,
+          "outdoorCount": 3,
+          "totalCount": 4,
+          "outdoorRatio": 0.75,
+          "riskScore": 0,
+          "level": "低",
+          "advice": "当前天气风险可控"
+        },
+        {
+          "day": 2,
+          "rainProbability": 0,
+          "outdoorCount": 1,
+          "totalCount": 4,
+          "outdoorRatio": 0.25,
+          "riskScore": 0,
+          "level": "低",
+          "advice": "当前天气风险可控"
+        }
+      ],
+      "maxWeatherRisk": 0,
+      "weatherLevel": "低",
+      "fuzzy": {
+        "count": 0,
+        "confidence": 0.91,
+        "items": [],
+        "level": "低",
+        "advice": "约束明确，无待消歧项"
+      },
+      "disclaimer": "概率与区间为不确定性估计，不构成实时票价或天气承诺"
+    },
+    "baseline": {
+      "ok": true,
+      "method": "最近邻构造 + 2-opt 局部搜索（TSP）",
+      "aiKm": 36.54,
+      "baselineKm": 31.26,
+      "deltaPct": 16.9,
+      "aiBalance": 0.9,
+      "baselineBalance": null,
+      "baselineFeasible": false,
+      "searchStates": 0,
+      "verdict": "AI 方案总里程比搜索基线多 16.9%，可结合主题与体感取舍；基线供人工复核（基线算法：最近邻构造 + 2-opt 局部搜索（TSP））"
+    }
+  },
+  "photo": {
+    "case": "摄影线",
+    "sentence": "去成都拍照看夜景玩 2 天，人均 800 元以内，必去宽窄巷子和太古里，偏好拍照、夜景",
+    "fields": {
+      "budgetPerPerson": 800,
+      "days": 2,
+      "interests": [
+        "拍照",
+        "夜景"
+      ],
+      "destination": "成都",
+      "mustGo": [
+        "宽窄巷子"
+      ]
+    },
+    "overallConfidence": 0.91,
+    "clarifications": [],
+    "stops": [
+      {
+        "name": "宽窄巷子",
+        "city": "成都",
+        "type": "拍照",
+        "stay": 2,
+        "ticket": 0
+      },
+      {
+        "name": "成都远洋太古里",
+        "city": "成都",
+        "type": "拍照",
+        "stay": 2,
+        "ticket": 0
+      },
+      {
+        "name": "鹤鸣茶社",
+        "city": "成都",
+        "type": "美食",
+        "stay": 1,
+        "ticket": 0
+      },
+      {
+        "name": "文殊院",
+        "city": "成都",
+        "type": "人文",
+        "stay": 1.5,
+        "ticket": 0
+      },
+      {
+        "name": "成都大熊猫繁育研究基地",
+        "city": "成都",
+        "type": "亲子",
+        "stay": 3,
+        "ticket": 0
+      },
+      {
+        "name": "杜甫草堂",
+        "city": "成都",
+        "type": "人文",
+        "stay": 2.5,
+        "ticket": 50
+      }
+    ],
+    "days": 2,
+    "totalKm": 39.5,
+    "cost": {
+      "transport": 52,
+      "hotel": 0,
+      "ticket": 50,
+      "food": 240,
+      "local": 40,
+      "spotSpend": 255,
+      "noHotel": true,
+      "total": 637,
+      "perPerson": 637,
+      "limit": 800,
+      "people": 1,
+      "mode": "公共交通",
+      "km": 39.5,
+      "days": 2,
+      "overBudget": false,
+      "memberBudgets": [
+        {
+          "name": "我",
+          "budget": 800
+        }
+      ]
+    },
+    "provenance": {
+      "ok": true,
+      "violations": []
+    },
+    "provenanceSources": {
+      "offline_sample": 6
+    },
+    "uncertainty": {
+      "ok": true,
+      "budget": {
+        "ok": true,
+        "estimate": 637,
+        "low": 561,
+        "high": 764,
+        "band": "561 ~ 764 元/人",
+        "reason": "票价、住宿与餐饮含未核实估算项，按 -12% / +20% 给出保守区间"
+      },
+      "evidenceRating": {
+        "mean": 4.63,
+        "confidence": 0.6,
+        "halfWidth": 0.46,
+        "interval": [
+          4.17,
+          5
+        ],
+        "evidenceCount": 6
+      },
+      "provenanceRate": 0,
+      "dayRisks": [
+        {
+          "day": 1,
+          "rainProbability": 0,
+          "outdoorCount": 2,
+          "totalCount": 4,
+          "outdoorRatio": 0.5,
+          "riskScore": 0,
+          "level": "低",
+          "advice": "当前天气风险可控"
+        },
+        {
+          "day": 2,
+          "rainProbability": 0,
+          "outdoorCount": 1,
+          "totalCount": 2,
+          "outdoorRatio": 0.5,
+          "riskScore": 0,
+          "level": "低",
+          "advice": "当前天气风险可控"
+        }
+      ],
+      "maxWeatherRisk": 0,
+      "weatherLevel": "低",
+      "fuzzy": {
+        "count": 0,
+        "confidence": 0.91,
+        "items": [],
+        "level": "低",
+        "advice": "约束明确，无待消歧项"
+      },
+      "disclaimer": "概率与区间为不确定性估计，不构成实时票价或天气承诺"
+    },
+    "baseline": {
+      "ok": true,
+      "method": "束搜索（A* 启发式估价）+ 每日 2-opt",
+      "aiKm": 39.53,
+      "baselineKm": 32.24,
+      "deltaPct": 22.6,
+      "aiBalance": 0.92,
+      "baselineBalance": 0.75,
+      "baselineFeasible": true,
+      "searchStates": 62,
+      "verdict": "AI 方案总里程比搜索基线多 22.6%，可结合主题与体感取舍；基线供人工复核（基线算法：束搜索（A* 启发式估价）+ 每日 2-opt）"
+    }
+  },
+  "disruption": {
+    "ok": true,
+    "conflicts": [
+      {
+        "type": "weather",
+        "target": "成都大熊猫繁育研究基地",
+        "rainProbability": 0.85,
+        "severity": "high",
+        "reason": "降雨概率 85%，亲子类站点「成都大熊猫繁育研究基地」体验受影响，建议剔除并替换为室内点"
+      },
+      {
+        "type": "weather",
+        "target": "成都远洋太古里",
+        "rainProbability": 0.85,
+        "severity": "high",
+        "reason": "降雨概率 85%，拍照类站点「成都远洋太古里」体验受影响，建议剔除并替换为室内点"
+      },
+      {
+        "type": "weather",
+        "target": "人民公园",
+        "rainProbability": 0.85,
+        "severity": "high",
+        "reason": "降雨概率 85%，休闲类站点「人民公园」体验受影响，建议剔除并替换为室内点"
+      },
+      {
+        "type": "weather",
+        "target": "宽窄巷子",
+        "rainProbability": 0.85,
+        "severity": "high",
+        "reason": "降雨概率 85%，拍照类站点「宽窄巷子」体验受影响，建议剔除并替换为室内点"
+      }
+    ],
+    "actionableCount": 4,
+    "removeNames": [
+      "成都大熊猫繁育研究基地",
+      "成都远洋太古里",
+      "人民公园",
+      "宽窄巷子"
+    ],
+    "avoidOutdoor": true,
+    "budgetCap": null
+  },
+  "replan": {
+    "ok": true,
+    "compare": {
+      "ok": true,
+      "baseVersion": 1,
+      "newVersion": 2,
+      "old": {
+        "version": 1,
+        "days": 2,
+        "stops": [
+          "成都大熊猫繁育研究基地",
+          "成都远洋太古里",
+          "文殊院",
+          "人民公园",
+          "杜甫草堂",
+          "宽窄巷子",
+          "鹤鸣茶社",
+          "陈麻婆豆腐"
+        ],
+        "perPerson": 733,
+        "total": 733,
+        "reason": "为让 2 天每天都有安排，AI 从本城高分候选里补了 5 个点（标注「AI 补充」），可按需替换"
+      },
+      "next": {
+        "version": 2,
+        "days": 2,
+        "stops": [
+          "杜甫草堂",
+          "陈麻婆豆腐",
+          "魁星楼街",
+          "鹤鸣茶社",
+          "文殊院",
+          "大慈寺"
+        ],
+        "perPerson": 585,
+        "total": 585,
+        "reason": "为让 2 天每天都有安排，AI 从本城高分候选里补了 5 个点（标注「AI 补充」），可按需替换"
+      },
+      "added": [
+        "魁星楼街",
+        "大慈寺"
+      ],
+      "removed": [
+        "成都大熊猫繁育研究基地",
+        "成都远洋太古里",
+        "人民公园",
+        "宽窄巷子"
+      ],
+      "moved": [
+        {
+          "name": "杜甫草堂",
+          "fromDay": 2,
+          "toDay": 1
+        },
+        {
+          "name": "陈麻婆豆腐",
+          "fromDay": 2,
+          "toDay": 1
+        },
+        {
+          "name": "文殊院",
+          "fromDay": 1,
+          "toDay": 2
+        }
+      ],
+      "costDeltaPerPerson": -148,
+      "costDeltaTotal": -148,
+      "dayDelta": 0,
+      "reasons": [
+        "降雨概率 85%，亲子类站点「成都大熊猫繁育研究基地」体验受影响，建议剔除并替换为室内点",
+        "降雨概率 85%，拍照类站点「成都远洋太古里」体验受影响，建议剔除并替换为室内点",
+        "降雨概率 85%，休闲类站点「人民公园」体验受影响，建议剔除并替换为室内点",
+        "降雨概率 85%，拍照类站点「宽窄巷子」体验受影响，建议剔除并替换为室内点"
+      ],
+      "verdict": "相对 V1：移除 4 站、新增 2 站、调整日期 3 站，人均费用变化 -148 元。"
+    },
+    "revised": {
+      "case": "亲子线（强降雨重规划）",
+      "sentence": "带老人和孩子去成都玩 2 天，人均 800 元以内，必去大熊猫繁育研究基地、宽窄巷子和杜甫草堂，偏好亲子、低强度",
+      "fields": {
+        "budgetPerPerson": 800,
+        "days": 2,
+        "companions": [
+          "elderly",
+          "children"
+        ],
+        "companionLabels": [
+          "老人/长辈",
+          "儿童/亲子"
+        ],
+        "interests": [
+          "亲子",
+          "低强度"
+        ],
+        "pace": "宽松",
+        "destination": "成都",
+        "mustGo": [
+          "成都大熊猫繁育研究基地",
+          "宽窄巷子",
+          "杜甫草堂"
+        ]
+      },
+      "overallConfidence": 0.91,
+      "clarifications": [],
+      "stops": [
+        {
+          "name": "杜甫草堂",
+          "city": "成都",
+          "type": "人文",
+          "stay": 2.5,
+          "ticket": 50
+        },
+        {
+          "name": "陈麻婆豆腐",
+          "city": "成都",
+          "type": "美食",
+          "stay": 1,
+          "ticket": 0
+        },
+        {
+          "name": "魁星楼街",
+          "city": "成都",
+          "type": "美食",
+          "stay": 1.5,
+          "ticket": 0
+        },
+        {
+          "name": "鹤鸣茶社",
+          "city": "成都",
+          "type": "美食",
+          "stay": 1,
+          "ticket": 0
+        },
+        {
+          "name": "文殊院",
+          "city": "成都",
+          "type": "人文",
+          "stay": 1.5,
+          "ticket": 0
+        },
+        {
+          "name": "大慈寺",
+          "city": "成都",
+          "type": "人文",
+          "stay": 1,
+          "ticket": 0
+        }
+      ],
+      "days": 2,
+      "totalKm": 17,
+      "cost": {
+        "transport": 40,
+        "hotel": 0,
+        "ticket": 50,
+        "food": 240,
+        "local": 40,
+        "spotSpend": 215,
+        "noHotel": true,
+        "total": 585,
+        "perPerson": 585,
+        "limit": 800,
+        "people": 1,
+        "mode": "公共交通",
+        "km": 17,
+        "days": 2,
+        "overBudget": false,
+        "memberBudgets": [
+          {
+            "name": "我",
+            "budget": 800
+          }
+        ]
+      },
+      "provenance": {
+        "ok": true,
+        "violations": []
+      },
+      "provenanceSources": {
+        "offline_sample": 6
+      },
+      "uncertainty": {
+        "ok": true,
+        "budget": {
+          "ok": true,
+          "estimate": 585,
+          "low": 515,
+          "high": 702,
+          "band": "515 ~ 702 元/人",
+          "reason": "票价、住宿与餐饮含未核实估算项，按 -12% / +20% 给出保守区间"
+        },
+        "evidenceRating": {
+          "mean": 4.58,
+          "confidence": 0.6,
+          "halfWidth": 0.46,
+          "interval": [
+            4.12,
+            5
+          ],
+          "evidenceCount": 6
+        },
+        "provenanceRate": 0,
+        "dayRisks": [
+          {
+            "day": 1,
+            "rainProbability": 0,
+            "outdoorCount": 0,
+            "totalCount": 3,
+            "outdoorRatio": 0,
+            "riskScore": 0,
+            "level": "低",
+            "advice": "当前天气风险可控"
+          },
+          {
+            "day": 2,
+            "rainProbability": 0,
+            "outdoorCount": 0,
+            "totalCount": 3,
+            "outdoorRatio": 0,
+            "riskScore": 0,
+            "level": "低",
+            "advice": "当前天气风险可控"
+          }
+        ],
+        "maxWeatherRisk": 0,
+        "weatherLevel": "低",
+        "fuzzy": {
+          "count": 0,
+          "confidence": 0.91,
+          "items": [],
+          "level": "低",
+          "advice": "约束明确，无待消歧项"
+        },
+        "disclaimer": "概率与区间为不确定性估计，不构成实时票价或天气承诺"
+      },
+      "baseline": {
+        "ok": true,
+        "method": "束搜索（A* 启发式估价）+ 每日 2-opt",
+        "aiKm": 16.95,
+        "baselineKm": 20.01,
+        "deltaPct": -15.3,
+        "aiBalance": 0.82,
+        "baselineBalance": 0.82,
+        "baselineFeasible": true,
+        "searchStates": 63,
+        "verdict": "AI 方案总里程比搜索基线少 15.3%（基线算法：束搜索（A* 启发式估价）+ 每日 2-opt）"
+      }
+    }
+  }
+}
