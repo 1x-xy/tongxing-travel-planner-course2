@@ -1,10 +1,8 @@
-/* 内置高德 Web 服务 Key（可选）。
-   - 留空字符串：不内置，只认「高德设置」里填写的 Key 或环境变量 AMAP_KEY。
-   - 填写后：用户没有在设置里填 Key 时自动使用这个默认值，开箱即有真实店铺数据。
-
-   优先级：设置里填的 Key > 环境变量 AMAP_KEY > 本文件。
-   注意：桌面应用打包成 app.asar 后、以及网页版分发后，这个字符串都可被提取；
-   仓库公开时建议留空，改为安装后由使用者在「高德设置」里填自己的 Key。 */
+/* 高德 Web 服务 Key 默认值（已清空，严禁在仓库中写入任何密钥）。
+   - 本文件只保留值为空字符串的默认值占位，密钥一律通过环境变量 AMAP_KEY
+     或应用内「高德设置」由使用者本地填写，参见 .env.example。
+   - 优先级：设置里填的 Key > 环境变量 AMAP_KEY > 本文件（空，需自行配置）。
+   - 未配置高德 Key 时，应用仅使用 data.js 内置离线样本库，并逐项标注来源与获取时间。 */
 (function (root, factory) {
   var api = factory();
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

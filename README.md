@@ -24,12 +24,16 @@
 - **AI 规划与解读**：每天的站点安排、主题节奏、每站玩法与预算/推荐建议都来自同一次 AI 规划，随方案版本写入 SQLite；AI 不可用时展示错误卡片与配置引导，不产生新方案
 - **版本迭代**：每次重新生成都是新版本，可对比新增站点、花费变化
 - **本地持久化**：房间、成员、方案版本、AI 调用记录都落在本机 SQLite
+- **数据来源核验**：每个 POI、票价、营业时间均附「来源 + 获取时间 + 核实状态」；模型生成或缺失字段一律标「未核实」，禁止编造（见 `provenance.js`）
+- **一句话需求结构化**：自然语言抽取预算上限、游玩天数、必去/避雷、同行人（老人/儿童）与亲子/摄影/低强度等偏好，逐项给出置信度与待确认提示；识别指令注入并拒绝（见 `preferences.js`）
+- **动态重规划与并列对比**：天气突变 / 景点闭馆 / 预算下调触发冲突检测，重新生成新版本并与原方案并列展示增删站点、费用变化与调整理由（见 `replan.js`）
+- **搜索求解与不确定性评估**：最近邻 + 2-opt（TSP）与束搜索（A* 启发式）分天作为可解释基线对照；证据可信度加权、天气风险概率与预算浮动区间给出不确定性估计（见 `optimizer.js`、`uncertainty.js`）
 
 ## 下载安装
 
 前往 [Releases](https://github.com/1x-xy/tongxing-travel-planner/releases/latest) 下载 `Tongxing-Travel-Planner-1.0.8-Setup.exe`（安装后在开始菜单与桌面显示为「同行旅行路线规划」），双击安装即可。目标平台为 Windows x64，安装包未做代码签名，首次运行如出现 SmartScreen 提示请选择「更多信息 → 仍要运行」。
 
-数据开箱即用：应用内置了高德数据源与 269 个地点、110 家带坐标的店铺，无需配置。但**生成路线必须配置 AI 密钥**：打开顶部「AI 设置」→ 点「DeepSeek」预设（自动填 `https://api.deepseek.com` 与 `deepseek-flash`）→ 粘贴你自己的密钥 → 测试连接 → 保存。不配密钥时点生成会弹窗说明并显示错误卡片，不会生成方案，也不会用本地规则替代。
+离线样本开箱即用：应用内置 269 个地点、110 家带坐标的店铺（每条均标注来源与获取时间，未核实的营业时间/票价显式标「未核实」）。真实高德店铺检索需自行配置高德 Key（仓库不内置任何密钥，详见「配置」）。**生成路线必须配置 AI 密钥**：打开顶部「AI 设置」→ 点「DeepSeek」预设（自动填 `https://api.deepseek.com` 与 `deepseek-flash`）→ 粘贴你自己的密钥 → 测试连接 → 保存。不配密钥时点生成会弹窗说明并显示错误卡片，不会生成方案，也不会用本地规则替代。
 
 ## 网页版（免安装）
 
@@ -63,7 +67,7 @@ npm start
 > 如果你的终端设置了 `ELECTRON_RUN_AS_NODE=1`，Electron 会被当成纯 Node 启动。先执行 `env -u ELECTRON_RUN_AS_NODE npm start`，否则会出现「启动后立刻静默退出」。
 
 ```bash
-npm test     # 112 项规划校验 / 接口 / 结构测试
+npm test     # 181 项规划校验 / 溯源核验 / 偏好解析 / 重规划 / 接口 / 结构测试
 npm run dist # 打包 Windows x64 NSIS 安装程序到 dist/
 ```
 
@@ -71,15 +75,13 @@ npm run dist # 打包 Windows x64 NSIS 安装程序到 dist/
 
 ### 高德地图数据
 
-应用默认带一个内置的高德 Web 服务 Key，开箱即可拉取真实店铺。优先级：
+仓库**不内置任何高德 Key**（`amap-default.js` 的 `key` 为空字符串）。密钥只通过以下两种本地方式提供，优先级：
 
 ```
-「高德设置」里填的 Key  >  环境变量 AMAP_KEY  >  amap-default.js 内置值
+「高德设置」里填的 Key  >  环境变量 AMAP_KEY  >  amap-default.js（空值，需自行配置）
 ```
 
-内置值只存在于主进程，页面永远拿不到明文；请求全部由主进程发出，前端只拿结果。想换成自己的 Key：打开「高德设置」填写并保存即可覆盖；留空保存则继续使用内置 Key。
-
-> ⚠️ 内置 Key 写在 `amap-default.js` 里，打包成 `app.asar` 后仍可被解包提取。这个仓库是公开仓库，Key 因而可见。个人开发者账号的周边搜索额度约 100 次/日、且有 QPS 限制，被他人大量调用会耗尽配额。如遇额度异常，去 [高德控制台](https://console.amap.com/dev/key/app) 重置 Key 并同步修改 `amap-default.js`；也可以把 `amap-default.js` 的 `key` 留空，改为使用者自己填写。
+复制 `.env.example` 为 `.env` 并填入 `AMAP_KEY`（`.env` 已被 `.gitignore` 排除），或使用应用内「高德设置」填写并保存到本机。桌面版请求全部由主进程发出，页面拿不到明文；未配置时自动降级为离线样本库并逐项标注来源与「未核实」项。
 
 命令行预置 Key（免手填）：
 
@@ -105,7 +107,7 @@ env -u ELECTRON_RUN_AS_NODE AMAP_KEY=<你的Key> npx electron tools/set-amap-key
         ├─ db.js       SQLite（sql.js），6 张表
         ├─ ai.js       AI 规划引擎：构造规划提示词、调用 chat completions、解析分天行程与错误归一
         ├─ amap.js     高德 Web 服务：周边搜索 / 地理编码 / 路径规划
-        └─ amap-default.js  可选的内置 Key
+        └─ amap-default.js  空值占位（严禁内置 Key，密钥走 AMAP_KEY / 高德设置）
 
 规划与核算 core.js：收集规划输入、生成候选池与距离矩阵简报、校验 AI 决策（必去点 / 候选边界 /
 每天上限 / 天数）、按 AI 顺序核算分段交通与预算、顺路推荐、站点周边店铺挑选、按预算推荐城市
@@ -120,7 +122,12 @@ env -u ELECTRON_RUN_AS_NODE AMAP_KEY=<你的Key> npx electron tools/set-amap-key
 ```
 main.js / preload.js        主进程与安全桥
 db.js / ai.js / amap.js     SQLite、AI、高德
-core.js                     路线算法（纯函数，可被测试直接引用）
+core.js                     路线算法与约束校验（纯函数，可被测试直接引用）
+provenance.js               数据来源与获取时间核验、「未核实」标注
+preferences.js              自然语言需求与偏好结构化、置信度与澄清
+optimizer.js                TSP（最近邻 + 2-opt）与束搜索分天基线
+uncertainty.js              可信度加权、天气风险与预算区间
+replan.js                   突发事件检测、动态重规划约束与并列对比
 data.js                     内置城市/地点/店铺数据
 app.js / index.html / styles.css   界面
 tests/run-tests.js          自动化测试

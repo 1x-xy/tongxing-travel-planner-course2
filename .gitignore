@@ -17,3 +17,12 @@ web/
 # 本地录屏素材与生成帧
 build/
 *.miora
+
+# 密钥与本地配置模板（严禁入库）
+.env
+.env.*
+!.env.example
+config.local.js
+amap-default.local.js
+*.key
+*.pem
