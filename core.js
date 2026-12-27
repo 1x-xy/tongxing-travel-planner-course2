@@ -95,9 +95,9 @@
   }
   function emptyForm() {
     return {
-      name: '', origin: '', destination: '', wishes: [''], budget: 3000, days: 4,
+      name: '', origin: '', destination: '', wishes: [''], avoid: [], budget: 3000, days: 4,
       interests: [], transport: '公共交通', pace: '宽松', date: '',
-      tripType: '同城打卡', returnToStart: true
+      tripType: '同城打卡', returnToStart: true, preferenceMeta: null
     };
   }
   function getRoom(code) { return store.rooms[String(code || '').trim().toUpperCase()] || null; }
@@ -155,6 +155,8 @@
       origin: (f.origin || '').trim(),
       destination: (f.destination || '').trim(),
       wishes: (f.wishes || []).map(function (w) { return String(w || '').trim(); }).filter(Boolean),
+      avoid: (f.avoid || []).map(function (w) { return String(w || '').trim(); }).filter(Boolean),
+      preferenceMeta: f.preferenceMeta || null,
       budget: num(f.budget, 3000),
       days: Math.min(14, Math.max(1, Math.round(num(f.days, 4)))),
       interests: Array.isArray(f.interests) ? f.interests.slice() : [],
@@ -203,6 +205,10 @@
   function fmtKm(km) {
     var v = Math.max(0, Number(km) || 0);
     return v < 1 ? Math.round(v * 1000) + ' m' : (Math.round(v * 10) / 10) + ' km';
+  }
+  function optsFetchedAt() {
+    var d = new Date();
+    return d.toISOString().slice(0, 10) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   }
   function stopFromName(name, source, ownerIds, extra) {
     var sp = D.lookupSpot(name);
@@ -784,9 +790,18 @@
     var added = 0;
     (plan.stops || []).forEach(function (s) {
       if (s.name !== stopName) return;
+      var fetchedAt = optsFetchedAt();
       var merge = pois.filter(function (p) { return p.name && !used[p.name]; }).slice(0, 4).map(function (p) {
         used[p.name] = 1;
-        return toActivity(p, 'amap');
+        var a = toActivity(p, 'amap');
+        a.provenance = {
+          source: 'amap_web',
+          sourceLabel: '高德地图 Web 服务（周边搜索）',
+          fetchedAt: fetchedAt,
+          status: '已核实',
+          verified: true
+        };
+        return a;
       });
       s.amapNearby = merge;
       added = merge.length;
@@ -944,6 +959,10 @@
     // removeNames：本次明确要剔除的站点（压缩天数时去掉顺路推荐 / AI 补充点用）
     var removeSet = {};
     (opts.removeNames || []).forEach(function (n) { removeSet[n] = 1; });
+    // 自然语言解析出的「避雷」地点：同时从必去清单与候选池中剔除
+    base.members.forEach(function (m) {
+      (((m.form || {}).avoid) || []).forEach(function (n) { removeSet[n] = 1; });
+    });
     var inherited = prev ? (prev.acceptedSpots || []).filter(function (s) { return !removeSet[s.name]; }) : [];
     var newly = [];
     if (opts.acceptedIds && opts.acceptedIds.length) {
@@ -1050,10 +1069,12 @@
           transport: m.form.transport, interests: m.form.interests || []
         };
       }),
+      factPolicy: '票价与营业时间只能引用简报中已核实字段；缺失一律标注「未核实」，禁止模型编造',
       candidates: all.map(function (s) {
         return {
           name: s.name, city: s.city, type: s.type, stay: s.stay, ticket: s.ticket || 0,
-          rating: s.rating || 0, required: s.source !== 'autoFill', source: s.source || 'optional'
+          rating: s.rating || 0, required: s.source !== 'autoFill', source: s.source || 'optional',
+          ticketVerified: false, openingHoursVerified: false
         };
       }),
       distanceKm: matrix,
@@ -1062,6 +1083,9 @@
         days: (inp.prev.days || []).map(function (d) { return (d.stops || []).map(function (s) { return s.name; }); })
       } : null
     };
+    if (opts.briefPatch && typeof opts.briefPatch === 'object') {
+      Object.keys(opts.briefPatch).forEach(function (k) { brief[k] = opts.briefPatch[k]; });
+    }
     return { ok: true, brief: brief };
   }
 
@@ -1222,8 +1246,13 @@
       returnToStart: loop, city: base.city, dayReason: dayReason, dayFit: dayFit,
       acceptedSpots: inp.acceptedSpots, recommendations: recs,
       dismissed: opts.dismissed || false, pace: pace, mode: cost.mode,
-      plannedBy: 'ai', aiInsight: decision.insight, aiModel: decision.insight.model || ''
+      plannedBy: 'ai', aiInsight: decision.insight, aiModel: decision.insight.model || '',
+      preferenceMeta: (base.members[0] && base.members[0].form && base.members[0].form.preferenceMeta) || null
     };
+    // 逐项补齐 POI / 票价 / 营业时间的来源与获取时间，不确定项显式标「未核实」
+    if (global.TX_PROV && global.TX_PROV.annotatePlan) {
+      global.TX_PROV.annotatePlan(plan, { amapFetchedAt: opts.amapFetchedAt });
+    }
     plan.diff = diffPlans(prev, plan, roomLike);
     return { ok: true, plan: plan };
   }

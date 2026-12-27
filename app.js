@@ -16,7 +16,8 @@
     map: null, mapLoading: false, mapFailed: false, mapDone: false,
     budget: { totalBudget: 12000, people: 2, days: 5, originCity: '', cities: ['成都', '杭州', '西安'], interests: [] },
     budgetResult: null,
-    amap: { keySet: false, key: '', status: 'idle', msg: '', cache: {}, calls: 0 }
+    amap: { keySet: false, key: '', status: 'idle', msg: '', cache: {}, calls: 0 },
+    prefText: {}, prefResult: {}, replan: { event: 'weather', target: '', result: null }
   };
 
   /* ---------- 工具 ---------- */
@@ -429,6 +430,7 @@
       '  <div class="left-col">',
       '    <div class="card">',
       '      <div class="section-title"><h3>我的出行偏好</h3><span class="sub">单人</span></div>',
+      renderPrefCard(d.form, d.key),
       formHTML(d.form, d.key, { roomMode: false }),
       '      <div class="divider"></div>',
       state.generating
@@ -505,6 +507,7 @@
       '    </div>',
       '    <div class="card">',
       '      <div class="section-title"><h3>我的偏好</h3><span class="sub">' + esc(me ? me.name : '成员') + '</span></div>',
+      renderPrefCard(d.form, d.key),
       formHTML(d.form, d.key, { roomMode: true }),
       '      <div class="divider"></div>',
       '      <button class="btn btn-soft btn-block" data-action="save-form">保存我的偏好</button>',
@@ -564,6 +567,9 @@
     }
     if (!plan) return head || renderEmpty(target !== 'solo');
     return head + renderPlanCard(plan, target, members) +
+      renderProvenanceCard(plan) +
+      renderAnalysisCard(plan) +
+      renderReplanCard(plan, target) +
       renderAICard(plan) +
       renderTransportCard(plan) +
       renderRecCard(plan, target) +
@@ -610,6 +616,117 @@
 
   function sourceLabel(s) {
     return { origin: '出发', destination: '目的地', wish: '想去的地方', recommend: '顺路推荐', autoFill: 'AI 补充' }[s.source] || '站点';
+  }
+  function provText(s) {
+    return (window.TX_PROV && window.TX_PROV.formatSpot(s)) ||
+      '来源：未提供｜获取时间：未核实｜未核实';
+  }
+  function ticketLabel(s) {
+    var prov = s.provenance && s.provenance.ticket;
+    if (prov && prov.verified) return prov.value;
+    return (s.ticket ? '门票 ' + money(s.ticket) + '（估算·未核实）' : '免费（估算·未核实）');
+  }
+  /* ---------- 搜索求解基线与不确定性评估 ---------- */
+  function renderAnalysisCard(plan) {
+    if (!window.TX_OPT || !window.TX_UNC) return '';
+    var cmp = window.TX_OPT.compareWithBaseline(plan);
+    var unc = window.TX_UNC.evaluatePlan(plan, {
+      forecast: { rainProbability: state.replan && state.replan.event === 'weather' ? 0.85 : 0 }
+    });
+    var optBox = cmp.ok
+      ? '<div class="analysis-box"><b>搜索求解基线对照</b><br>AI 顺序总里程 ' + cmp.aiKm + ' km；' +
+        cmp.method + ' 基线 ' + cmp.baselineKm + ' km（' + (cmp.deltaPct > 0 ? '+' : '') + cmp.deltaPct + '%）。<br>' +
+        '分天均衡度：AI ' + cmp.aiBalance + (cmp.baselineBalance != null ? ' / 基线 ' + cmp.baselineBalance : '') +
+        '；搜索状态数 ' + cmp.searchStates + '。<br><span class="tiny muted">' + esc(cmp.verdict) + '</span></div>'
+      : '<div class="analysis-box"><b>搜索求解基线</b><br>' + esc(cmp.reason || cmp.error) + '</div>';
+    var uncBox = unc.ok
+      ? '<div class="analysis-box"><b>不确定性与证据可信度</b><br>预算浮动区间：' +
+        (unc.budget.ok ? esc(unc.budget.band) : '暂无') + '<br>' +
+        '评分证据加权均值 ' + unc.evidenceRating.mean + '（可信度 ' + unc.evidenceRating.confidence +
+        '，区间 ' + unc.evidenceRating.interval.join(' ~ ') + '）· POI 已核实率 ' + Math.round(unc.provenanceRate * 100) + '%<br>' +
+        '天气风险等级 ' + unc.weatherLevel + '；模糊约束 ' + unc.fuzzy.count + ' 项（置信度 ' + unc.fuzzy.confidence + '）<br>' +
+        '<span class="tiny muted">' + esc(unc.disclaimer) + '</span></div>'
+      : '';
+    return '<div class="card analysis-card"><div class="section-title"><h3>📐 搜索求解与不确定性评估</h3>' +
+      '<span class="sub">课程知识单元可解释性对照</span></div>' +
+      '<div class="analysis-grid">' + optBox + uncBox + '</div></div>';
+  }
+
+  /* ---------- 动态重规划与并列方案对比 ---------- */
+  function renderReplanCard(plan, target) {
+    if (!window.TX_REPLAN) return '';
+    var stops = (plan.stops || []).map(function (s) { return s.name; });
+    var sel = state.replan || {};
+    var ev = sel.event || 'weather';
+    var stopOptions = '<option value="">自动选择受影响站点</option>' + stops.map(function (n) {
+      return '<option value="' + esc(n) + '"' + (sel.target === n ? ' selected' : '') + '>' + esc(n) + '</option>';
+    }).join('');
+    var extra = ev === 'weather'
+      ? '<select id="replan-prob"><option value="0.85">强降雨 85%</option><option value="0.6">中雨 60%</option></select><select id="replan-target">' + stopOptions + '</select>'
+      : ev === 'closure'
+        ? '<select id="replan-target">' + stopOptions + '</select><input id="replan-note" placeholder="闭馆原因（可选）" style="width:150px">'
+        : '<input id="replan-cap" type="number" min="100" step="100" value="' + Math.max(100, Math.round((plan.cost && plan.cost.perPerson || 2000) * 0.7 / 100) * 100) + '" style="width:120px"><span class="tiny muted">元 / 人（新上限）</span>';
+    var cmp = plan.replanComparison || (state.replan && state.replan.result);
+    var cmpHTML = '';
+    if (cmp && cmp.ok) {
+      function col(title, d, cls) {
+        return '<div class="compare-col ' + cls + '"><h4>' + title + '（V' + d.version + '）</h4>' +
+          '<div>' + d.days + ' 天 · ' + d.stops.length + ' 站 · 人均 ' + money(d.perPerson) + '</div>' +
+          '<div style="margin-top:6px">' + d.stops.map(function (n, i) {
+            return (i + 1) + '. ' + esc(n);
+          }).join('<br>') + '</div>' +
+          (d.reason ? '<div class="tiny muted" style="margin-top:6px">' + esc(d.reason) + '</div>' : '') + '</div>';
+      }
+      cmpHTML = '<div class="compare-grid">' +
+        col('原方案', cmp.old, 'old') + col('重规划方案', cmp.next, 'new') + '</div>' +
+        '<div class="compare-reasons"><b>调整理由</b>：' + (cmp.reasons.length ? cmp.reasons.map(esc).join('；') : '按突发约束优化顺序与取舍') +
+        '<br><b>差异</b>：' + esc(cmp.verdict) +
+        (cmp.removed.length ? '<br>移除：' + esc(cmp.removed.join('、')) : '') +
+        (cmp.added.length ? '<br>新增：' + esc(cmp.added.join('、')) : '') + '</div>';
+    }
+    return '<div class="card replan-card"><div class="section-title"><h3>⚡ 动态重规划与方案对比</h3>' +
+      '<span class="sub">模拟天气突变 / 闭馆 / 预算超支，生成新方案并并列对比</span></div>' +
+      '<div class="replan-controls"><select id="replan-event"><option value="weather"' + (ev === 'weather' ? ' selected' : '') +
+      '>天气突变</option><option value="closure"' + (ev === 'closure' ? ' selected' : '') +
+      '>景点闭馆</option><option value="budget"' + (ev === 'budget' ? ' selected' : '') + '>预算下调</option></select>' + extra +
+      '<button class="btn btn-sun btn-sm" data-action="run-replan" data-target="' + esc(target) + '">触发动态重规划</button></div>' +
+      '<div class="hint">重规划不会覆盖历史版本：新方案作为 V' + (plan.version + 1) +
+      ' 保存，并在下方与原方案并列展示调整理由。</div>' + cmpHTML + '</div>';
+  }
+
+  /* ---------- 自然语言需求与偏好结构化 ---------- */
+  function renderPrefCard(f, key) {
+    var txt = state.prefText[key] || '';
+    var parsed = state.prefResult[key];
+    var res = '';
+    if (parsed) {
+      res = '<div class="pref-result"><b>' + (parsed.rejected ? '已拒绝' : '结构化结果') + '</b>：' +
+        esc(window.TX_PREF ? window.TX_PREF.summary(parsed) : '') +
+        ((parsed.clarifications || []).length
+          ? '<div class="pref-clarify">⚠️ 待确认：' + parsed.clarifications.map(esc).join('；') + '</div>'
+          : '') + '</div>';
+    }
+    return '<div class="card pref-card"><div class="section-title"><h3>🗣 一句话说清需求</h3>' +
+      '<span class="sub">自动抽取预算、天数、必去/避雷、亲子/摄影等偏好</span></div>' +
+      '<textarea class="pref-input" id="pref-text-' + esc(key) + '" placeholder="例如：带老人和孩子去成都玩 3 天，人均 2000 元以内，必去熊猫基地和宽窄巷子，不去锦里，想要低强度、美食和拍照">' +
+      esc(txt) + '</textarea>' +
+      '<div class="pref-actions"><button type="button" class="btn btn-soft btn-sm" data-action="parse-preferences" data-form-key="' + esc(key) + '">解析并填入表单</button>' +
+      '<span class="hint">识别不确定的字段会标出待确认，不会替你做决定</span></div>' + res + '</div>';
+  }
+
+  /* ---------- 数据来源与核验说明 ---------- */
+  function renderProvenanceCard(plan) {
+    var sum = plan.provenanceSummary;
+    if (!sum) return '';
+    var srcs = (sum.sources || []).map(function (x) {
+      return '<span class="chip gray">' + esc(x.label) + ' × ' + x.count + '（可信度 ' + x.credibility + '）</span>';
+    }).join(' ');
+    return '<div class="card prov-card"><div class="section-title"><h3>🔎 数据来源与核验</h3>' +
+      '<span class="sub">获取时间：' + esc(sum.fetchedAtRange) + '</span></div>' +
+      '<div class="prov-stats">已核实 POI <b>' + sum.verifiedCount + '</b> · 未核实项 <b>' + sum.unverifiedCount +
+      '</b> · 票价/营业时间未核实时不编造，统一显示「未核实」</div>' +
+      '<div class="prov-sources">' + srcs + '</div>' +
+      '<div class="hint">' + esc(sum.disclaimer) + '</div></div>';
   }
   function ownerNames(s, members) {
     if (!s.ownerIds || !s.ownerIds.length) return '';
@@ -880,6 +997,7 @@
             '<div class="st-tags"><span class="chip gray">' + esc(s.city) + '</span><span class="chip gray">' + esc(s.type) + '</span>' +
             (s.mealHint ? '<span class="chip sun">' + esc(s.mealHint) + '</span>' : '') +
             ownerNames(s, members) + '</div>' +
+            '<div class="st-provenance">' + esc(provText(s)) + '</div>' +
             (function () {
               var amapActs = s.amapNearby || [];
               var builtinActs = s.activities || [];
@@ -889,8 +1007,9 @@
                 var live = a.source === 'amap';
                 // 高德收录的店铺没有「游玩时长/人均」这类内置估算，展示评分更实在
                 var meta = live
-                  ? (a.rating ? '★' + Number(a.rating).toFixed(1) + ' · 高德' : '高德实收录')
-                  : esc(a.time) + ' · ' + (a.cost ? money(a.cost) + '/人' : '免费');
+                  ? (a.rating ? '★' + Number(a.rating).toFixed(1) + ' · 高德' : '高德实收录') +
+                    (a.provenance && a.provenance.fetchedAt ? ' · ' + esc(a.provenance.fetchedAt) : '')
+                  : esc(a.time) + ' · ' + (a.cost ? money(a.cost) + '/人' : '免费') + ' · 离线样本估算（未核实）';
                 return '<div class="act-item' + (live ? ' live' : '') + '"><span class="act-kind">' + esc(a.kind) + '</span>' +
                   '<div style="flex:1;min-width:0"><b>' + esc(a.title) + '</b>' +
                   (a.distanceKm != null ? '<span class="act-dist">' + (a.distanceKm < 1 ? Math.round(a.distanceKm * 1000) + ' m' : a.distanceKm + ' km') + '</span>' : '') +
@@ -904,8 +1023,8 @@
             })() +
             '</div>' +
             '<div class="stop-side"><b>停留 ' + (s.stay || 2) + 'h</b>' +
-            (s.ticket ? '门票 ' + money(s.ticket) : '免费') +
-            (s.spend ? ' · 人均约 ' + money(s.spend) : '') + '</div></div>';
+            ticketLabel(s) +
+            (s.spend ? ' · 人均约 ' + money(s.spend) + '（估算）' : '') + '</div></div>';
         }).join('') : '<div class="day-empty">' + emptyDay + '</div>') + '</div></div>';
     }).join('') + '</div>';
   }
@@ -997,6 +1116,9 @@
   /* ---------- 地图（腾讯地图 GL JS，密钥代理模式，前端无密钥） ---------- */
   function afterRender(plan) {
     state.map = null;
+    if (plan && !(plan.replanMeta && plan.replanMeta.reasons && plan.replanMeta.reasons.length)) {
+      state.replan.basePlan = plan; // 记住当前基线方案，供动态重规划并列对比
+    }
     if (plan && state.activeTab === 'map') initMap(plan);
   }
   function initMap(plan) {
@@ -1206,7 +1328,8 @@
     }
     var prep = TX.preparePlanBrief(roomLike, {
       mode: target === 'solo' ? 'solo' : 'room',
-      acceptedIds: opts.acceptedIds || [], removeNames: opts.removeNames || []
+      acceptedIds: opts.acceptedIds || [], removeNames: opts.removeNames || [],
+      briefPatch: opts.briefPatch || null
     });
     if (!prep.ok) { toast(prep.error, true); return { ok: false }; }
     var bridge = window.txDesktop;
@@ -1246,6 +1369,14 @@
     }
     state.generating = false;
     if (result) {
+      if (opts.replanMeta) {
+        result.plan.replanMeta = opts.replanMeta;
+        if (state.replan && state.replan.basePlan && window.TX_REPLAN) {
+          result.plan.replanComparison = window.TX_REPLAN.comparePlans(state.replan.basePlan, result.plan);
+          state.replan.result = result.plan.replanComparison;
+        }
+        TX.save();
+      }
       state.genError = null; state.viewingVersion = null; state.selected = {};
       state.activeTab = 'timeline'; state.recFilter = 'all';
       render();
@@ -1555,6 +1686,13 @@
     else if (state.view === 'room') renderRoom();
   }
 
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'replan-event') {
+      state.replan.event = e.target.value;
+      state.replan.target = (document.getElementById('replan-target') || {}).value || '';
+      render();
+    }
+  });
   document.addEventListener('click', function (e) {
     var el = e.target.closest('[data-action]');
     if (!el) return;
@@ -1668,6 +1806,72 @@
         state.bulkWish = null;
         render();
         toast('已加入 ' + items.length + ' 个地点，共 ' + curW.length + ' 个');
+        break;
+      }
+      case 'parse-preferences': {
+        var pk = el.getAttribute('data-form-key');
+        var ta = document.getElementById('pref-text-' + pk);
+        var rawText = ta ? ta.value : (state.prefText[pk] || '');
+        state.prefText[pk] = rawText;
+        if (!window.TX_PREF) break;
+        var allSpots = [];
+        D.CITY_NAMES.forEach(function (c) {
+          (D.spotsForCity(c) || []).forEach(function (s) { allSpots.push(s.name); });
+        });
+        var parsed = window.TX_PREF.parse(rawText, { spots: allSpots, cities: D.CITY_NAMES });
+        state.prefResult[pk] = parsed;
+        var applied = window.TX_PREF.applyToForm(parsed, state.drafts[pk]);
+        if (applied.ok) {
+          state.drafts[pk] = applied.form;
+          toast((applied.changes.length ? '已填入 ' + applied.changes.length + ' 项约束' : '未识别到可填入的约束') +
+            (parsed.clarifications.length ? '，有 ' + parsed.clarifications.length + ' 项待确认' : ''));
+        } else {
+          toast(applied.error, true);
+        }
+        render();
+        break;
+      }
+      case 'run-replan': {
+        if (!window.TX_REPLAN) break;
+        var rt = el.getAttribute('data-target') || (state.view === 'solo' ? 'solo' : 'room');
+        var base = state.replan.basePlan ||
+          pickVersion(rt === 'solo' ? TX.store().solo.plans : (room ? room.plans : []), rt);
+        if (!base) { toast('请先生成一个路线方案，再触发动态重规划', true); break; }
+        var evTypeEl = document.getElementById('replan-event');
+        var evType = evTypeEl ? evTypeEl.value : (state.replan.event || 'weather');
+        state.replan.event = evType;
+        var evs = [];
+        if (evType === 'weather') {
+          evs.push({
+            type: 'weather',
+            rainProbability: Number((document.getElementById('replan-prob') || {}).value || 0.85),
+            target: (document.getElementById('replan-target') || {}).value || ''
+          });
+        } else if (evType === 'closure') {
+          evs.push({
+            type: 'closure',
+            target: (document.getElementById('replan-target') || {}).value || '',
+            note: (document.getElementById('replan-note') || {}).value || ''
+          });
+        } else {
+          evs.push({ type: 'budget', cap: Number((document.getElementById('replan-cap') || {}).value || 0), basis: 'perPerson' });
+        }
+        var det = window.TX_REPLAN.detectDisruptions(base, evs);
+        if (!det.ok) {
+          toast((det.conflicts && det.conflicts[0] && det.conflicts[0].reason) || '未检测到需要重规划的冲突', true);
+          break;
+        }
+        var cons = window.TX_REPLAN.buildReplanConstraints(base, det);
+        state.replan.basePlan = base;
+        state.replan.result = null;
+        var repReason = '动态重规划：' + cons.replanMeta.reasons.join('；');
+        runPlanFlow(rt, {
+          removeNames: cons.removeNames,
+          briefPatch: cons.briefPatch,
+          replanMeta: cons.replanMeta,
+          reason: repReason,
+          successText: function (p) { return 'V' + p.version + ' 动态重规划完成，已与原方案并列对比'; }
+        });
         break;
       }
       case 'generate': doGenerate(); break;

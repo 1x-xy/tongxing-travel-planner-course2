@@ -633,3 +633,34 @@ label.field-label .req { color: var(--sun); margin-left: 3px; }
 
 /* ---------- AI 规划：每天主题与节奏备注 ---------- */
 .day-ai-note { margin: -2px 0 12px; padding: 8px 12px; border-radius: 10px; background: #f4f9ff; border: 1px dashed #bcd6f2; font-size: 12.5px; color: #24415f; line-height: 1.65; }
+
+/* ---------- 来源核验与「未核实」标注 ---------- */
+.st-provenance { margin-top: 6px; font-size: 11px; color: #6b7b8c; line-height: 1.5; }
+.prov-card { background: #fbfdff; border-left: 3px solid #4a90d9; }
+.prov-stats { font-size: 13px; color: #24415f; margin-bottom: 8px; }
+.prov-sources { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+
+/* ---------- 自然语言偏好结构化 ---------- */
+.pref-card { background: #f7fcf8; border-left: 3px solid var(--green-deep, #2e7d5b); }
+.pref-input { width: 100%; min-height: 76px; padding: 10px 12px; border: 1px solid #cfe0d5; border-radius: 10px; font: inherit; font-size: 13px; resize: vertical; box-sizing: border-box; }
+.pref-actions { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pref-result { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px solid #dcebe1; font-size: 12.5px; line-height: 1.7; }
+.pref-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
+.pref-clarify { margin-top: 6px; padding: 8px 10px; border-radius: 8px; background: #fff8e6; border: 1px solid #f0d99a; color: #6e5318; font-size: 12px; }
+
+/* ---------- 动态重规划与并列对比 ---------- */
+.replan-card { background: #fffaf3; border-left: 3px solid #d98a2b; }
+.replan-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.replan-controls select, .replan-controls input { padding: 7px 10px; border: 1px solid #e3cba8; border-radius: 8px; font: inherit; font-size: 12.5px; }
+.compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-top: 10px; }
+.compare-col { padding: 12px; border-radius: 10px; background: #fff; border: 1px solid #eadbc4; font-size: 12.5px; line-height: 1.7; }
+.compare-col h4 { margin: 0 0 8px; font-size: 13.5px; }
+.compare-col.old { opacity: .9; }
+.compare-col.new { border-color: #8dc4a4; background: #f7fcf9; }
+.compare-reasons { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px dashed #d98a2b; font-size: 12.5px; line-height: 1.7; }
+
+/* ---------- 搜索求解基线与不确定性评估 ---------- */
+.analysis-card { background: #f7faff; border-left: 3px solid #5278c7; }
+.analysis-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 8px; }
+.analysis-box { padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px solid #d6e2f5; font-size: 12.5px; line-height: 1.7; }
+.analysis-box b { color: #24415f; }

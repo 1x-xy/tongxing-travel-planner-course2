@@ -12,7 +12,8 @@ const out = path.join(project, 'web');
 
 const FILES = [
   'index.html', 'styles.css', 'data.js', 'core.js', 'app.js',
-  'amap.js', 'amap-default.js', 'ai.js', 'web-adapter.js'
+  'amap.js', 'amap-default.js', 'ai.js', 'web-adapter.js',
+  'provenance.js', 'preferences.js', 'optimizer.js', 'uncertainty.js', 'replan.js'
 ];
 
 const FAVICON = '<link rel="icon" href="data:image/svg+xml,'

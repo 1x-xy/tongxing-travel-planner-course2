@@ -31,6 +31,11 @@
       "ai.js",
       "amap.js",
       "amap-default.js",
+      "provenance.js",
+      "preferences.js",
+      "optimizer.js",
+      "uncertainty.js",
+      "replan.js",
       "web-adapter.js",
       "assets/**/*"
     ],
