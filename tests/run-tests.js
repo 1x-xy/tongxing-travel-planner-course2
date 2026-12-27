@@ -38,7 +38,7 @@ function browserContext() {
   context.globalThis = context;
   context.window.addEventListener = function () {};
   vm.createContext(context);
-  for (const file of ['data.js', 'provenance.js', 'preferences.js', 'optimizer.js', 'uncertainty.js', 'replan.js', 'core.js']) {
+  for (const file of ['data.js', 'provenance.js', 'preferences.js', 'optimizer.js', 'uncertainty.js', 'replan.js', 'route-map.js', 'core.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), context, { filename: file });
   }
   return context;
@@ -612,7 +612,7 @@ section('界面接入与选题二验收要素');
   const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
   const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
   const buildWeb = fs.readFileSync(path.join(root, 'tools/build-web.js'), 'utf8');
-  ['provenance.js', 'preferences.js', 'optimizer.js', 'uncertainty.js', 'replan.js'].forEach((f) => {
+  ['provenance.js', 'preferences.js', 'optimizer.js', 'uncertainty.js', 'replan.js', 'route-map.js'].forEach((f) => {
     ok('前端入口加载 ' + f, index.includes('src="' + f + '"') && buildWeb.includes("'" + f + "'"));
   });
   ok('界面提供自然语言解析入口', /parse-preferences/.test(app) && /renderPrefCard/.test(app));
@@ -620,6 +620,28 @@ section('界面接入与选题二验收要素');
   ok('界面提供动态重规划与并列对比', /run-replan/.test(app) && /compare-grid/.test(app));
   ok('界面提供搜索与不确定性评估', /renderAnalysisCard/.test(app));
   ok('AI 提示词禁止编造票价与营业时间', /严禁在解读或建议中编造/.test(fs.readFileSync(path.join(root, 'ai.js'), 'utf8')));
+
+  // 偏好标签必须与推荐算法的兴趣映射对齐，否则亲子/摄影线无法产生真实差异
+  const ctx = browserContext();
+  const interestMap = ctx.TX_DATA.INTEREST_MAP;
+  const extracted = ['亲子', '拍照', '美食', '低强度', '人文', '自然', '夜景', '小众', '购物'];
+  ok('自然语言偏好标签均有推荐映射', extracted.every((t) => Array.isArray(interestMap[t]) && interestMap[t].length > 0));
+  const family = ctx.TX_PREF.parse('带孩子去成都玩 2 天，偏好亲子', { spots: [], cities: ctx.TX_DATA.CITY_NAMES });
+  const photo = ctx.TX_PREF.parse('去成都拍照片看夜景 2 天', { spots: [], cities: ctx.TX_DATA.CITY_NAMES });
+  ok('亲子线与摄影线抽取不同偏好标签',
+    family.fields.interests.includes('亲子') && !family.fields.interests.includes('拍照') &&
+    photo.fields.interests.includes('拍照') && !photo.fields.interests.includes('亲子'));
+  const mapSvg = ctx.TX_ROUTEMAP.render({
+    version: 1, city: '成都', origin: { name: '春熙路', lat: 30.657, lng: 104.081 },
+    stops: [
+      { name: '大熊猫繁育研究基地', lat: 30.733, lng: 104.146, day: 1 },
+      { name: '宽窄巷子', lat: 30.668, lng: 104.056, day: 1 }
+    ],
+    days: [{ day: 1, stops: [] }], returnToStart: true, cost: { perPerson: 800 }
+  });
+  ok('离线路线示意图生成有效 SVG', /^<svg /.test(mapSvg) && mapSvg.includes('</svg>') && mapSvg.includes('大熊猫繁育研究基地') && /km|m<\/text>/.test(mapSvg));
+  ok('离线路线示意图无外部资源依赖', !/(href|src)\s*=\s*["']https?:/i.test(mapSvg) && !/<script/i.test(mapSvg));
+  ok('地图降级时保留路线示意图', /mapFallback/.test(app) && /indexOf\('<svg'\)/.test(app));
 }
 
 (async () => {

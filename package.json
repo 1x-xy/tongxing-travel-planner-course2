@@ -36,6 +36,7 @@
       "optimizer.js",
       "uncertainty.js",
       "replan.js",
+      "route-map.js",
       "web-adapter.js",
       "assets/**/*"
     ],

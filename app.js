@@ -860,8 +860,9 @@
       '<button class="' + (state.activeTab === 'timeline' ? 'on' : '') + '" data-action="tab" data-tab="timeline">行程时间轴</button>' +
       '<button class="' + (state.activeTab === 'map' ? 'on' : '') + '" data-action="tab" data-tab="map">地图视图</button></div>';
     var body = state.activeTab === 'timeline' ? timelineHTML(plan, members)
-      : '<div id="map-canvas"></div><div class="map-legend"><span><i></i> 行程站点</span><span><i class="sun"></i> 采纳的顺路推荐</span>' +
-      '<span>' + (plan.returnToStart ? '连线闭合回起点，' : '') + '为顺序连线，非真实导航路径</span></div>';
+      : '<div id="map-canvas">' + (window.TX_ROUTEMAP ? window.TX_ROUTEMAP.render(plan) : '') + '</div>'
+      + '<div class="map-legend"><span><i></i> 行程站点（按天着色）</span><span><i class="sun"></i> 起点 / 回程虚线</span>' +
+      '<span>' + (plan.returnToStart ? '连线闭合回起点，' : '') + '为经纬度顺序连线，非真实导航路径</span></div>';
     var costRows = (plan.localMode
       ? [['市内交通', c.transport], ['门票', c.ticket], ['餐饮', c.food],
         ['打卡 / 店铺消费', c.spotSpend], ['其他', c.local], ['住宿（当日往返，不计）', 0]]
@@ -1127,8 +1128,10 @@
     if (window.TMap) { drawMap(plan, el); return; }
     if (state.mapFailed) { mapFallback(el); return; }
     var host = (window._TMapSecurityConfig && window._TMapSecurityConfig.serviceHost) || '';
-    var badge = '<div class="map-fallback"><div style="font-size:30px">🗺️</div><p>地图正在加载…</p></div>';
-    el.innerHTML = badge;
+    // 先保留离线坐标示意图；在线地图可用时再升级替换，网络受限也不影响「路线图」交付
+    if (!el.innerHTML || el.innerHTML.indexOf('<svg') < 0) {
+      el.innerHTML = window.TX_ROUTEMAP ? window.TX_ROUTEMAP.render(plan) : '<div class="map-fallback"><p>地图正在加载…</p></div>';
+    }
     if (state.mapLoading) return;
     state.mapLoading = true;
     var done = false;
@@ -1150,6 +1153,14 @@
     }
   }
   function mapFallback(el) {
+    if (el.innerHTML && el.innerHTML.indexOf('<svg') >= 0) {
+      // 离线坐标示意图已呈现，只在下方补一条说明，不擦除路线图
+      var note = document.createElement('div');
+      note.className = 'map-fallback';
+      note.innerHTML = '<p class="tiny">在线底图未接入，当前显示基于站点经纬度的路线示意图；行程顺序、交通与预算信息在「行程时间轴」中完整可见。</p>';
+      el.appendChild(note);
+      return;
+    }
     el.innerHTML = '<div class="map-fallback"><div style="font-size:30px">🧭</div>' +
       '<p><b>地图暂时不可用</b></p><p class="tiny">可能是当前环境未接入地图服务或网络受限。<br>行程顺序与全部信息在「行程时间轴」里一样完整。</p>' +
       '<button class="btn btn-soft btn-sm" data-action="tab" data-tab="timeline">切回行程时间轴</button></div>';
@@ -1373,6 +1384,12 @@
         result.plan.replanMeta = opts.replanMeta;
         if (state.replan && state.replan.basePlan && window.TX_REPLAN) {
           result.plan.replanComparison = window.TX_REPLAN.comparePlans(state.replan.basePlan, result.plan);
+          var conflicts = (opts.replanMeta.detection && opts.replanMeta.detection.conflicts) || [];
+          var reasons = (result.plan.replanComparison.reasons || []).slice();
+          conflicts.forEach(function (cf) {
+            if (cf && cf.reason && cf.severity !== 0 && reasons.indexOf(cf.reason) < 0) reasons.push(cf.reason);
+          });
+          result.plan.replanComparison.reasons = reasons;
           state.replan.result = result.plan.replanComparison;
         }
         TX.save();
