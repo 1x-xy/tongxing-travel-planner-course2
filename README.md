@@ -1,6 +1,6 @@
 # 同行 · 旅行路线规划
 
-[![CI](https://github.com/1x-xy/tongxing-travel-planner/actions/workflows/ci.yml/badge.svg)](https://github.com/1x-xy/tongxing-travel-planner/actions/workflows/ci.yml)
+> 同行 · 旅游规划智能体（课程大作业独立仓库）
 
 一个**可安装的 Windows 桌面应用**，帮你把「想去的一堆地方」排成一条少绕路的游玩路线：同城多点打卡或跨城串联，每段给出地铁/公交/骑行/打车的具体走法，每一站给出附近真实存在的店铺与饭馆。
 
@@ -31,7 +31,7 @@
 
 ## 下载安装
 
-前往 [Releases](https://github.com/1x-xy/tongxing-travel-planner/releases/latest) 下载 `Tongxing-Travel-Planner-1.0.8-Setup.exe`（安装后在开始菜单与桌面显示为「同行旅行路线规划」），双击安装即可。目标平台为 Windows x64，安装包未做代码签名，首次运行如出现 SmartScreen 提示请选择「更多信息 → 仍要运行」。
+可执行 `npm start` 启动桌面版，或打开 `web/index.html` 使用网页版；完整打包与部署方式见下方「运行」章节。
 
 离线样本开箱即用：应用内置 269 个地点、110 家带坐标的店铺（每条均标注来源与获取时间，未核实的营业时间/票价显式标「未核实」）。真实高德店铺检索需自行配置高德 Key（仓库不内置任何密钥，详见「配置」）。**生成路线必须配置 AI 密钥**：打开顶部「AI 设置」→ 点「DeepSeek」预设（自动填 `https://api.deepseek.com` 与 `deepseek-flash`）→ 粘贴你自己的密钥 → 测试连接 → 保存。不配密钥时点生成会弹窗说明并显示错误卡片，不会生成方案，也不会用本地规则替代。
 
