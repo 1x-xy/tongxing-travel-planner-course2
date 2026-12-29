@@ -237,7 +237,7 @@ def main():
 
     # 在正文最前面插入封面（带分页）
     cover = (
-        para(run('《人工智能》课程大作业 · 选题二：旅游规划智能体', bold=True, size=24,
+        para(run('《人工智能原理与应用》课程大作业 · 选题二：旅游规划智能体', bold=True, size=24,
                  font='黑体', color='0F766E'), align='center', indent=False,
              space_before=2200, space_after=700, line=320)
         + para(run('基于大语言模型与约束求解的旅游规划智能体设计与实现', bold=True, size=44,
@@ -245,12 +245,12 @@ def main():
                space_before=200, space_after=300, line=340)
         + para(run('系统设计与实验报告', size=24, font='黑体', color='475569'),
                align='center', indent=False, space_after=1400, line=300)
-        + para(run('班级：【待填：班级】', size=22), align='center', indent=False, space_after=100)
-        + para(run('学号：【待填：学号】', size=22), align='center', indent=False, space_after=100)
-        + para(run('姓名：【待填：姓名】', size=22), align='center', indent=False, space_after=100)
-        + para(run('项目仓库：课程号-学号-姓名-题目名', size=20, color='475569'),
+        + para(run('班级：数字经济2503班', size=22), align='center', indent=False, space_after=100)
+        + para(run('学号：1025007569', size=22), align='center', indent=False, space_after=100)
+        + para(run('姓名：夏国静', size=22), align='center', indent=False, space_after=100)
+        + para(run('项目仓库：人工智能原理与应用-1025007569-夏国静-旅游规划智能体', size=20, color='475569'),
                align='center', indent=False, space_after=900)
-        + para(run('2026 年 12 月 27 日', size=22, color='64748B'),
+        + para(run('2026 年 12 月 29 日', size=22, color='64748B'),
                align='center', indent=False, space_after=0)
         + '<w:p><w:r><w:br w:type="page"/></w:r></w:p>'
     )

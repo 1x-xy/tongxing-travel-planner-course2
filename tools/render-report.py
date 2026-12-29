@@ -22,7 +22,7 @@ body {
 .cover .course { font-size: 12pt; letter-spacing: 2px; color: #0f766e; margin-bottom: 34px; }
 .cover h1 { font-size: 22pt; line-height: 1.45; color: #12332f; margin: 0 0 18px; font-family: "黑体", "SimHei", sans-serif; }
 .cover .sub { font-size: 12pt; color: #475569; margin-bottom: 70px; }
-.cover .meta { font-size: 11.5pt; line-height: 2.4; color: #334155; border-top: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; padding: 18px 0; max-width: 420px; margin: 0 auto 50px; }
+.cover .meta { font-size: 11.5pt; line-height: 2.4; color: #334155; border-top: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; padding: 18px 0; max-width: 560px; margin: 0 auto 50px; }
 .cover .date { font-size: 11pt; color: #64748b; }
 h2 {
   font-family: "黑体", "SimHei", sans-serif; font-size: 15pt; color: #0f4c46;
@@ -202,11 +202,11 @@ def main():
     title = '基于大语言模型与约束求解的旅游规划智能体设计与实现'
     cover = """
 <div class="cover">
-  <div class="course">《人工智能》课程大作业 · 选题二：旅游规划智能体</div>
+  <div class="course">《人工智能原理与应用》课程大作业 · 选题二：旅游规划智能体</div>
   <h1>%s</h1>
   <div class="sub">系统设计与实验报告</div>
-  <div class="meta">班级：【待填：班级】<br>学号：【待填：学号】<br>姓名：【待填：姓名】<br>项目仓库：课程号-学号-姓名-题目名</div>
-  <div class="date">2026 年 12 月 27 日</div>
+  <div class="meta">班级：数字经济2503班<br>学号：1025007569<br>姓名：夏国静<br>项目仓库：人工智能原理与应用-1025007569-夏国静-旅游规划智能体</div>
+  <div class="date">2026 年 12 月 29 日</div>
 </div>
 """ % title
     html_doc = ('<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">'

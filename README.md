@@ -135,7 +135,7 @@ tests/run-tests.js          自动化测试（187 项）
 tools/eval-cases.js         亲子线/摄影线/强降雨重规划验收数据与可复算指标
 tools/render-report.py      报告 Markdown → 学术排版 HTML 与字数核对
 tools/build-docx.py         报告 DOCX 生成（标准库 OOXML，保留表格与图片）
-课程大作业报告.md/.html/.docx、班级_学号_姓名.pdf   选题二课程报告及可提交 PDF
+课程大作业报告.md/.html/.docx、数字经济2503班_1025007569_夏国静.pdf   选题二课程报告及可提交 PDF
 演示视频脚本.md / 录像提词单.md   覆盖两条偏好路线与完整动态重规划
 选题二改造说明.md / 选题二提交自检表.md   改造映射与提交核对
 screenshots/                界面截图（含 07–11 新增验收截图）
