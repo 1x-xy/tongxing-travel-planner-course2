@@ -39,7 +39,7 @@
 
 同一个前端也能直接跑在浏览器里，打开即用，不需要安装任何东西：
 
-**在线地址（固定链接，随版本更新覆盖同一站点）：** https://tongxing-travel-72387.app.workbuddy.host/?sharecode=KKUYXJDIWS
+**在线地址（本次作业独立入口，固定链接，随版本更新覆盖同一站点）：** https://tongxing-travel-course2.app.workbuddy.host/?sharecode=A4YJE4KHRP
 
 ```bash
 npm run build:web        # 把前端打包到 web/
